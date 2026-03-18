@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VortexMC - Coming Soon</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #000;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        .text {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .text h1 {
+            font-size: 72px;
+            font-weight: 900;
+            color: #00BFFF;
+            text-shadow:
+                0 0 20px #00BFFF,
+                0 0 40px #00BFFF,
+                0 0 80px #0080FF;
+            letter-spacing: 8px;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { text-shadow: 0 0 20px #00BFFF, 0 0 40px #00BFFF, 0 0 80px #0080FF; }
+            50% { text-shadow: 0 0 40px #00BFFF, 0 0 80px #00BFFF, 0 0 120px #0080FF; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="text">
+        <h1>Coming Soon</h1>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        const balls = [];
+        const colors = ['#8A2BE2', '#9B30FF', '#7B00FF', '#00BFFF', '#0080FF', '#6600CC'];
+
+        for (let i = 0; i < 60; i++) {
+            balls.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 18 + 5,
+                dx: (Math.random() - 0.5) * 3,
+                dy: (Math.random() - 0.5) * 3,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                alpha: Math.random() * 0.5 + 0.4
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            balls.forEach(b => {
+                b.x += b.dx;
+                b.y += b.dy;
+
+                if (b.x - b.r < 0 || b.x + b.r > canvas.width) b.dx *= -1;
+                if (b.y - b.r < 0 || b.y + b.r > canvas.height) b.dy *= -1;
+
+                ctx.beginPath();
+                const gradient = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+                gradient.addColorStop(0, b.color);
+                gradient.addColorStop(1, 'transparent');
+                ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.globalAlpha = b.alpha;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
